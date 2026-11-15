@@ -82,6 +82,16 @@ class ArtistProfile extends Model
         return $this->hasMany(ArtistCalendarEntry::class);
     }
 
+    public function payments()
+    {
+        return $this->hasMany(ArtistPayment::class);
+    }
+
+    public function latestPayment()
+    {
+        return $this->hasOne(ArtistPayment::class)->latestOfMany();
+    }
+
     public function scopeAvailableOnDate($query, string $date)
     {
         return $query

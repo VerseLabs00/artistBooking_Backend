@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\ArtistController;
+use App\Http\Controllers\Api\Admin\ArtistPaymentController;
 use App\Http\Controllers\Api\Admin\BookingController;
 use App\Http\Controllers\Api\Admin\CustomerController;
 use App\Http\Controllers\Api\Admin\DashboardController;
@@ -22,6 +23,7 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::get('/artists', [ArtistController::class, 'index']);
     Route::get('/artists/{id}', [ArtistController::class, 'show']);
     Route::put('/artists/{id}/verify', [ArtistController::class, 'verify']);
+    Route::post('/artists/{id}/approve-payment', [ArtistController::class, 'approvePayment']);
     Route::put('/artists/{id}/toggle-onboard', [ArtistController::class, 'toggleOnboard']);
     Route::delete('/artists/{id}', [ArtistController::class, 'destroy']);
 
@@ -39,7 +41,12 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::get('/settings', [SettingsController::class, 'index']);
     Route::put('/settings', [SettingsController::class, 'update']);
 
-    // Due Payments — advance amounts admin needs to send to artists
+    // Due Payments — artists who still owe the platform their registration fee
     Route::get('/due-payments', [DuePaymentsController::class, 'index']);
-    Route::post('/due-payments/{id}/mark-sent', [DuePaymentsController::class, 'markSent']);
+
+    // Artist registration fee payments — review & approve visibility
+    Route::get('/artist-payments', [ArtistPaymentController::class, 'index']);
+    Route::get('/artist-payments/{id}', [ArtistPaymentController::class, 'show']);
+    Route::post('/artist-payments/{id}/approve', [ArtistPaymentController::class, 'approve']);
+    Route::post('/artist-payments/{id}/reject', [ArtistPaymentController::class, 'reject']);
 });

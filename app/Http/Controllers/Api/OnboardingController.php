@@ -35,10 +35,24 @@ class OnboardingController extends Controller
             ->where('purpose', 'talent_media')
             ->exists();
 
+        // Artist registration fee payment (4th onboarding step).
+        $payment = $user->artistPayments()->latest('created_at')->first();
+        $paymentDone = $payment && in_array($payment->status, ['paid', 'approved']);
+        $paymentApproved = (bool) ($profile->is_onboarded ?? false);
+
+        // Artists who were already visible before this flow keep access.
+        if ($paymentApproved) {
+            $paymentDone = true;
+        }
+
         return response()->json([
             'basic_info_done'   => $basicInfoDone,
             'verification_done' => $verificationDone,
             'talent_done'       => $talentDone,
+            'payment_done'      => (bool) $paymentDone,
+            'payment_approved'  => $paymentApproved,
+            'registration_fee'  => (float) \App\Models\Setting::getValue('artist_registration_fee', 500),
+            'payment_status'    => $payment->status ?? null,
         ]);
     }
 
@@ -201,9 +215,12 @@ class OnboardingController extends Controller
 
             // All three onboarding steps are now done.
             // Mark the profile as pending review so the admin can see it.
+            // NOTE: the artist is NOT yet visible to customers — visibility is
+            // granted only after they pay the registration fee and an admin
+            // approves that payment (is_onboarded is flipped to true there).
             $user->artistProfile()->update([
                 'verification_status' => 'pending',
-                'is_onboarded'        => true,
+                'is_onboarded'        => false,
             ]);
 
             // Notify admins that a complete application is ready for review.

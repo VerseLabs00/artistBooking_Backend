@@ -57,9 +57,14 @@ class Booking extends Model
         return $this->belongsTo(User::class, 'customer_id');
     }
 
-    public function artistProfile()
+public function artistProfile()
     {
         return $this->belongsTo(ArtistProfile::class);
+    }
+
+    public function messages()
+    {
+        return $this->hasMany(Message::class);
     }
 
 

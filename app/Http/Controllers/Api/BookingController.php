@@ -54,11 +54,15 @@ class BookingController extends Controller
         $user   = $request->user();
         $artist = ArtistProfile::where('is_onboarded', true)->findOrFail($validated['artist_profile_id']);
 
+        // Customers do NOT pay anything on this platform — the artist paid the
+        // registration fee. A booking is only a request until the artist accepts.
+        // The full price is what the platform owes the artist; nothing is collected
+        // from the customer and no commission/advance is deducted.
         $agreedPrice    = (float) $artist->full_price;
-        $advanceAmount  = (float) $artist->advance;
-        $commissionRate = (float) \App\Models\Setting::getValue('commission_rate', 15);
-        $platformFee    = round($advanceAmount * ($commissionRate / 100), 2);
-        $totalPayment   = $advanceAmount + $platformFee;
+        $advanceAmount  = 0.0;
+        $commissionRate = 0.0;
+        $platformFee    = 0.0;
+        $totalPayment   = 0.0;
         $orderId        = 'BK-' . strtoupper(Str::random(10));
 
         $durationHours = $validated['event_duration_hours'] ?? 2.0;
@@ -113,7 +117,7 @@ class BookingController extends Controller
             'total_payment'        => $totalPayment,
             'commission_rate'      => $commissionRate,
             'booking_status'       => 'awaiting_confirmation',
-            'payment_status'       => 'pending',
+            'payment_status'       => 'not_required',
             'payhere_order_id'     => $orderId,
             'customer_name'        => $user->name,
             'customer_email'       => $user->email,
@@ -234,21 +238,6 @@ class BookingController extends Controller
 
         $data = $this->formatBooking($booking, detailed: true);
 
-        if ($booking->booking_status === 'confirmed' && $booking->payment_status === 'paid') {
-            $bank = ArtistBankDetail::where('artist_profile_id', $booking->artist_profile_id)->first();
-            if ($bank) {
-                $data['bank_details'] = [
-                    'account_holder_name' => $bank->account_holder_name,
-                    'bank_name'           => $bank->bank_name,
-                    'branch'              => $bank->branch,
-                    'account_number'      => $bank->getRawOriginal('account_number'),
-                    'account_type'        => $bank->account_type,
-                    'ifsc_code'           => $bank->ifsc_code,
-                    'balance_due'         => (float) $booking->agreed_price - (float) $booking->advance_amount,
-                ];
-            }
-        }
-
         return response()->json(['booking' => $data]);
     }
 
@@ -259,8 +248,8 @@ class BookingController extends Controller
     {
         $booking = Booking::where('customer_id', $request->user()->id)->findOrFail($id);
 
-        if (!in_array($booking->booking_status, ['awaiting_confirmation', 'pending_payment'])) {
-            return response()->json(['message' => 'Only pending bookings can be cancelled.'], 422);
+        if (!in_array($booking->booking_status, ['awaiting_confirmation', 'pending_payment', 'confirmed'])) {
+            return response()->json(['message' => 'Only active bookings can be cancelled.'], 422);
         }
 
         $booking->update(['booking_status' => 'cancelled']);

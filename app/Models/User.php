@@ -39,4 +39,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(ArtistMedia::class);
     }
+
+    public function artistPayments()
+    {
+        return $this->hasMany(ArtistPayment::class);
+    }
+
+    public function sentMessages()
+    {
+        return $this->hasMany(Message::class, 'sender_id');
+    }
 }
