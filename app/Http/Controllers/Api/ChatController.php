@@ -76,6 +76,15 @@ class ChatController extends Controller
                 ->whereNull('read_at')
                 ->count();
 
+            $avatarUrl = null;
+            if ($other) {
+                if ($other->role === 'artist' && $booking->artistProfile) {
+                    $avatarUrl = $booking->artistProfile->avatar_url;
+                } else {
+                    $avatarUrl = $other->avatar_url;
+                }
+            }
+
             return [
                 'booking_id'      => $booking->id,
                 'booking_status'  => $booking->booking_status,
@@ -84,7 +93,7 @@ class ChatController extends Controller
                 'other_user'      => $other ? [
                     'id'         => $other->id,
                     'name'       => $other->name,
-                    'avatar_url' => $other->avatar_url,
+                    'avatar_url' => $avatarUrl,
                     'role'       => $other->role,
                 ] : null,
                 'last_message'    => $lastMessage?->body,
