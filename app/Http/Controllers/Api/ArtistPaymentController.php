@@ -130,8 +130,8 @@ class ArtistPaymentController extends Controller
                 'city'         => '',
                 'country'      => 'Sri Lanka',
                 'notify_url'   => route('artist-payment.notify'),
-                'return_url'   => env('ARTIST_PAYMENT_RETURN_URL', 'http://localhost:5173/payment/success'),
-                'cancel_url'   => env('ARTIST_PAYMENT_CANCEL_URL', 'http://localhost:5173/payment/cancel'),
+                'return_url'   => config('services.payhere.artist_return_url'),
+                'cancel_url'   => config('services.payhere.artist_cancel_url'),
             ],
         ]);
     }

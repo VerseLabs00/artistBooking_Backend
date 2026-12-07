@@ -18,6 +18,12 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Public website. Uses the existing APP_ENV already on the server.
+    // No extra .env key is required. Local stays on the Vite dev server.
+    'frontend_url' => env('FRONTEND_URL', env('APP_ENV') === 'production'
+        ? 'https://performa.lk'
+        : 'http://localhost:5173'),
+
 
 
     'timezone' => 'UTC',

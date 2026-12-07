@@ -320,8 +320,8 @@ class BookingController extends Controller
                 'city'         => '',
                 'country'      => 'Sri Lanka',
                 'notify_url'   => route('bookings.notify'),
-                'return_url'   => env('PAYHERE_RETURN_URL', 'http://localhost:5173/booking/success'),
-                'cancel_url'   => env('PAYHERE_CANCEL_URL', 'http://localhost:5173/booking/cancel'),
+                'return_url'   => config('services.payhere.return_url'),
+                'cancel_url'   => config('services.payhere.cancel_url'),
             ],
         ]);
     }

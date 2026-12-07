@@ -33,6 +33,24 @@ return [
         'merchant_id'     => env('PAYHERE_MERCHANT_ID'),
         'merchant_secret' => env('PAYHERE_MERCHANT_SECRET'),
         'sandbox'         => env('PAYHERE_SANDBOX', true),
+        // Checkout return pages. Production uses the live site; local uses Vite.
+        // Existing PAYHERE_* keys on the server still override these if present.
+        'return_url' => env(
+            'PAYHERE_RETURN_URL',
+            (env('APP_ENV') === 'production' ? 'https://performa.lk' : 'http://localhost:5173') . '/booking/success'
+        ),
+        'cancel_url' => env(
+            'PAYHERE_CANCEL_URL',
+            (env('APP_ENV') === 'production' ? 'https://performa.lk' : 'http://localhost:5173') . '/booking/cancel'
+        ),
+        'artist_return_url' => env(
+            'ARTIST_PAYMENT_RETURN_URL',
+            (env('APP_ENV') === 'production' ? 'https://performa.lk' : 'http://localhost:5173') . '/payment/success'
+        ),
+        'artist_cancel_url' => env(
+            'ARTIST_PAYMENT_CANCEL_URL',
+            (env('APP_ENV') === 'production' ? 'https://performa.lk' : 'http://localhost:5173') . '/payment/cancel'
+        ),
     ],
 
     'google' => [
