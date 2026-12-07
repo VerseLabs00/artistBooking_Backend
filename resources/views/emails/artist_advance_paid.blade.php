@@ -7,7 +7,7 @@
 </head>
 <body style="margin:0;padding:0;background-color:#f8fafc;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
 @php
-    $frontendUrl = env('FRONTEND_URL', 'http://localhost:5173');
+    $frontendUrl = config('app.frontend_url', 'http://localhost:5173');
     $artistName  = $booking->artistProfile?->stage_name ?? $booking->artistProfile?->full_name ?? 'Artist';
     $advance     = number_format((float) $booking->advance_amount, 2);
     $totalPrice  = number_format((float) $booking->agreed_price, 2);

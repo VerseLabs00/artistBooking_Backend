@@ -142,9 +142,9 @@ class ArtistBookingRequestController extends Controller
         if ($validated['status'] === 'rejected') {
             $notificationTitle = 'Booking Rejected';
             $notificationBody = "Your booking #{$booking->payhere_order_id} was rejected by {$artistName}.";
-        } elseif ($validated['status'] === 'confirmed') {
+} elseif ($validated['status'] === 'confirmed') {
             $notificationTitle = 'Booking Accepted';
-            $notificationBody = "Your booking #{$booking->payhere_order_id} was accepted by {$artistName}.";
+            $notificationBody = "Your booking #{$booking->payhere_order_id} was accepted by {$artistName}. You can now chat with the artist from your account.";
         } elseif ($validated['status'] === 'completed') {
             $notificationTitle = 'Booking Completed';
             $notificationBody = "Your booking #{$booking->payhere_order_id} with {$artistName} has been completed.";
@@ -180,6 +180,9 @@ class ArtistBookingRequestController extends Controller
             'venue_lng'       => $b->venue_lng,
             'agreed_price'    => $b->agreed_price,
             'advance_amount'          => $b->advance_amount,
+            // Customers never pay online: the amount the platform owes the artist
+            // for this booking is the full agreed price.
+            'payout_amount'           => (float) $b->agreed_price,
             'advance_payment_status'  => $b->advance_payment_status ?? 'pending',
             'balance_due'     => (float) $b->agreed_price - (float) $b->advance_amount,
             'customer'        => $b->customer,

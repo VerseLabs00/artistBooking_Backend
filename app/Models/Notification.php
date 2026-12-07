@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use App\Jobs\SendChatNotificationJob;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 class Notification extends Model
 {
@@ -49,15 +49,9 @@ class Notification extends Model
             'link' => $link,
         ]);
 
-
-        $user = $notification->user;
-        if ($user && $user->email) {
-            try {
-                Mail::to($user->email)->send(new \App\Mail\AdminNotificationMail($notification));
-            } catch (\Exception $e) {
-                Log::error("Failed to send email notification to {$user->email}: " . $e->getMessage());
-            }
-        }
+        // Send the email in the background so the chat response is not blocked
+        // by the SMTP round-trip (previously ~5s per message).
+        SendChatNotificationJob::dispatch($notification->id);
 
         return $notification;
     }

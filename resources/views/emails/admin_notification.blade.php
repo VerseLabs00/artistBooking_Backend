@@ -31,7 +31,7 @@
         }
 
         // Action dashboard link setup
-        $frontendUrl = env('FRONTEND_URL', 'http://localhost:5173');
+        $frontendUrl = config('app.frontend_url', 'http://localhost:5173');
         $actionUrl = rtrim($frontendUrl, '/') . '/' . ltrim($notification->link ?? '', '/');
     @endphp
 
